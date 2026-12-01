@@ -15,11 +15,18 @@ impl Drop for ScriptFile {
 /// wait for its actual keepAbove value, then unload the temporary script.
 pub fn set_pinned(pid: u32, enabled: bool) -> Result<(), String> {
     let connection = Connection::new_session().map_err(|error| error.to_string())?;
+    let dbus = connection.with_proxy("org.freedesktop.DBus", "/org/freedesktop/DBus", Duration::from_secs(3));
+    let (kwin_owner,): (String,) = dbus
+        .method_call("org.freedesktop.DBus", "GetNameOwner", ("org.kde.KWin",))
+        .map_err(|error| format!("KDE pin integration is unavailable: {error}"))?;
     let reply = Arc::new(Mutex::new(None));
     let received = Arc::clone(&reply);
     let rule = MatchRule::new_method_call().with_path("/app/orbit/Pin")
         .with_interface("app.orbit.Pin").with_member("Result");
     connection.start_receive(rule, Box::new(move |message, connection| {
+        if message.sender().map_or(true, |sender| &*sender != kwin_owner) {
+            return false;
+        }
         if let Ok((success, detail)) = message.read2::<bool, String>() {
             if let Ok(mut result) = received.lock() { *result = Some((success, detail)); }
         }
