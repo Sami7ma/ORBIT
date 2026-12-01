@@ -1,0 +1,18 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "ORBIT contributors"
+      }
+    ],
+    "Category": "Utilities",
+    "Description": "A glass-style world clock with optional per-city weather",
+    "Icon": "preferences-system-time",
+    "Id": "com.samuelmifta.orbit",
+    "Name": "ORBIT World Clock",
+    "Version": "0.2.0",
+    "License": "MIT"
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "KPackageStructure": "Plasma/Applet"
+}
