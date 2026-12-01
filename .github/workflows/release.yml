@@ -1,0 +1,216 @@
+name: Release ORBIT
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-plasma:
+    name: Verify Versions & Build Plasma 6 (.plasmoid)
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify versions, frontend, and Plasma widget checks
+        id: meta
+        run: |
+          npm ci
+          npm test
+          npm run build
+          node plasma-widget/tests/test-time.js
+          node plasma-widget/tests/test-weather.js
+          bash -n plasma-widget/scripts/*.sh
+          VERSION="$(python3 - <<'PY'
+          import json, tomllib, xml.etree.ElementTree as ET
+          pkg = json.load(open("package.json", encoding="utf-8"))["version"]
+          lock = json.load(open("package-lock.json", encoding="utf-8"))["version"]
+          tauri = json.load(open("src-tauri/tauri.conf.json", encoding="utf-8"))["version"]
+          cargo = tomllib.load(open("src-tauri/Cargo.toml", "rb"))["package"]["version"]
+          plasma = json.load(open("plasma-widget/package/metadata.json", encoding="utf-8"))["KPlugin"]["Version"]
+          assert len({pkg, lock, tauri, cargo, plasma}) == 1, f"Version mismatch: {pkg}, {lock}, {tauri}, {cargo}, {plasma}"
+          ET.parse("plasma-widget/package/contents/config/main.xml")
+          print(pkg)
+          PY
+          )"
+          if [[ "${GITHUB_REF:-}" == refs/tags/v* ]] && [[ "${GITHUB_REF_NAME}" != "v${VERSION}" ]]; then
+            echo "Git tag ${GITHUB_REF_NAME} does not match package version v${VERSION}" >&2
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Plasma 6 .plasmoid package
+        run: ./plasma-widget/scripts/build-release.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-plasma
+          path: plasma-widget/dist/*.plasmoid
+          if-no-files-found: error
+
+  build-desktop:
+    name: Build Desktop Release (${{ matrix.os }})
+    needs: verify-and-plasma
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install Linux native dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            build-essential \
+            curl \
+            wget \
+            file \
+            libxdo-dev \
+            libssl-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf \
+            libfuse2t64
+
+      - run: npm ci
+
+      - name: Run Rust unit tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Build native installers and portable executable
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: npm run tauri -- build --ci -- --locked
+
+      - name: Confirm Rust lockfile is unchanged
+        run: git diff --exit-code -- src-tauri/Cargo.lock
+
+      - name: Stage normalized downloadable release files
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify-and-plasma.outputs.version }}
+        run: |
+          shopt -s nullglob
+          mkdir -p release-out
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            nsis_files=(src-tauri/target/release/bundle/nsis/*-setup.exe)
+            if [ "${#nsis_files[@]}" -eq 0 ]; then
+              echo "Expected Windows NSIS setup .exe was not generated" >&2
+              exit 1
+            fi
+            cp "${nsis_files[0]}" "release-out/ORBIT-${VERSION}-windows-x64-setup.exe"
+
+            if [ ! -f "src-tauri/target/release/orbit.exe" ]; then
+              echo "Expected Windows portable orbit.exe was not generated" >&2
+              exit 1
+            fi
+            cp "src-tauri/target/release/orbit.exe" "release-out/ORBIT-${VERSION}-windows-x64-portable.exe"
+          else
+            deb_files=(src-tauri/target/release/bundle/deb/*.deb)
+            appimage_files=(src-tauri/target/release/bundle/appimage/*.AppImage)
+            rpm_files=(src-tauri/target/release/bundle/rpm/*.rpm)
+
+            if [ "${#deb_files[@]}" -eq 0 ]; then
+              echo "Expected Linux .deb package was not generated" >&2
+              exit 1
+            fi
+            if [ "${#appimage_files[@]}" -eq 0 ]; then
+              echo "Expected Linux .AppImage was not generated" >&2
+              exit 1
+            fi
+            if [ "${#rpm_files[@]}" -eq 0 ]; then
+              echo "Expected Linux .rpm package was not generated" >&2
+              exit 1
+            fi
+
+            cp "${deb_files[0]}" "release-out/ORBIT-${VERSION}-linux-amd64.deb"
+            cp "${appimage_files[0]}" "release-out/ORBIT-${VERSION}-linux-x86_64.AppImage"
+            chmod +x "release-out/ORBIT-${VERSION}-linux-x86_64.AppImage"
+            cp "${rpm_files[0]}" "release-out/ORBIT-${VERSION}-linux-x86_64.rpm"
+          fi
+          ls -lh release-out/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-desktop-${{ runner.os }}
+          path: release-out/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [verify-and-plasma, build-desktop]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Generate SHA-256 checksums
+        working-directory: release-assets
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(*.exe *.deb *.AppImage *.rpm *.plasmoid)
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          for file in "${files[@]}"; do
+            sha256sum "$file" > "${file}.sha256"
+          done
+          ls -lh
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        env:
+          VERSION: ${{ needs.verify-and-plasma.outputs.version }}
+        with:
+          name: "ORBIT ${{ github.ref_name }}"
+          body: |
+            ORBIT is a compact world clock with day-progress rings, optional weather, and a customizable desktop window.
+
+            ## Downloads
+
+            | Platform | Download | Usage |
+            | --- | --- | --- |
+            | **Windows (Installer)** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-windows-x64-setup.exe` | Standard Windows installer (current user, no admin required) |
+            | **Windows (Portable / No Install)** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-windows-x64-portable.exe` | Single standalone `.exe` — download and run directly without installing |
+            | **Debian / Ubuntu / Mint** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-amd64.deb` | `sudo apt install ./ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-amd64.deb` |
+            | **Linux (Universal AppImage)** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.AppImage` | `chmod +x` and run directly on any Linux desktop |
+            | **Fedora / RHEL** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.rpm` | `sudo dnf install ./ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.rpm` |
+            | **KDE Plasma 6 Widget** | `orbit-plasma6-${{ needs.verify-and-plasma.outputs.version }}.plasmoid` | Native Plasma 6 widget (`kpackagetool6 --type Plasma/Applet --install ...`) |
+
+            ## Verification
+
+            All binaries are unsigned. Verify downloads against `SHA256SUMS.txt` or the matching `.sha256` file:
+
+            ```sh
+            sha256sum --check SHA256SUMS.txt --ignore-missing
+            ```
+          files: release-assets/*
