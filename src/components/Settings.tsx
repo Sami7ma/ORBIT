@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { BACKGROUNDS, bgUrl, loadImage } from "../lib/backgrounds";
+import { BACKGROUNDS, bgUrl, customBgUrl, loadImage } from "../lib/backgrounds";
 import { DEFAULTS, type Settings as S } from "../lib/settings";
 import type { City } from "../domain/city.ts";
 import { getPlatform } from "../lib/win";
@@ -57,9 +57,9 @@ export default function Settings({ s, set, custom, onCustom, local, onChooseLoca
             {BACKGROUNDS.map((b) => (
               <button key={b.id} aria-label={b.name} aria-pressed={s.bg === b.id} title={b.name} className={`bgt ${s.bg === b.id ? "on" : ""}`} style={{ backgroundImage: bgUrl(b.id) }} onClick={() => set({ bg: b.id })} />
             ))}
-            {custom && <button aria-label="Your image" title="Your image" className={`bgt ${s.bg === "custom" ? "on" : ""}`} style={{ backgroundImage: `url(${custom})` }} onClick={() => set({ bg: "custom" })} />}
+            {customBgUrl(custom) && <button aria-label="Your image" title="Your image" className={`bgt ${s.bg === "custom" ? "on" : ""}`} style={{ backgroundImage: customBgUrl(custom) }} onClick={() => set({ bg: "custom" })} />}
             <button className="bgt add" title="Use your own image" onClick={() => file.current?.click()}>+ Yours</button>
-            <input ref={file} type="file" accept="image/*" hidden onChange={async (e) => {
+            <input ref={file} type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden onChange={async (e) => {
               const f = e.target.files?.[0];
               e.target.value = "";
               if (!f) return;

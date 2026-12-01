@@ -86,10 +86,25 @@ export function bgUrl(id: string): string {
   return cache.get(id)!;
 }
 
-/** Downscales a user's own photo so it stays small in storage. */
+const SAFE_CUSTOM_BG_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const ALLOWED_RASTER_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp", "image/avif"]);
+
+export function safeCustomBackground(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > 4_000_000) return null;
+  return SAFE_CUSTOM_BG_RE.test(trimmed) ? trimmed : null;
+}
+
+export function customBgUrl(value: unknown): string {
+  const safe = safeCustomBackground(value);
+  return safe ? `url("${safe}")` : "";
+}
+
+/** Downscales a user's own raster photo so it stays small in storage. */
 export function loadImage(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
-    if (file.size > 10 * 1024 * 1024 || !file.type.startsWith("image/")) { reject(new Error("Choose an image smaller than 10 MB")); return; }
+    if (file.size > 10 * 1024 * 1024 || !ALLOWED_RASTER_TYPES.has(file.type)) { reject(new Error("Choose a PNG, JPEG, or WebP image smaller than 10 MB")); return; }
     const r = new FileReader();
     r.onerror = () => reject(r.error);
     r.onload = () => {

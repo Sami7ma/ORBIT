@@ -10,7 +10,7 @@ import { type City } from "./lib/cities";
 import { withLocalWeather } from "./domain/city.ts";
 import { useClock } from "./hooks/useClock.ts";
 import { useCities } from "./hooks/useCities.ts";
-import { bgUrl } from "./lib/backgrounds";
+import { bgUrl, customBgUrl, safeCustomBackground } from "./lib/backgrounds";
 import { keyOf } from "./lib/search";
 import { useSettings } from "./lib/settings";
 import { useWeather } from "./lib/weather";
@@ -31,7 +31,7 @@ export default function App() {
   const { now, home } = useClock();
   const { cities, setCities, notice, setNotice } = useCities(home);
   const [S, set, settingsError] = useSettings();
-  const [custom, setCustom] = useState<string | null>(() => { try { return localStorage.getItem(BG_KEY); } catch { return null; } });
+  const [custom, setCustom] = useState<string | null>(() => { try { return safeCustomBackground(localStorage.getItem(BG_KEY)); } catch { return null; } });
   const [view, setView] = useState<"rings" | "picker" | "settings">("rings");
   const [focus, setFocus] = useState<string | null>(null);
   const [localWeatherPicker, setLocalWeatherPicker] = useState(false);
@@ -137,10 +137,15 @@ export default function App() {
     [next[index], next[destination]] = [next[destination], next[index]];
     return next;
   });
-  const saveCustom = (d: string) => { setCustom(d); try { localStorage.setItem(BG_KEY, d); } catch { setNotice("Your image could not be saved. It will stay in this session."); } };
+  const saveCustom = (d: string) => {
+    const safe = safeCustomBackground(d);
+    if (!safe) { setNotice("That image format is not supported. Choose a PNG, JPEG, or WebP image."); return; }
+    setCustom(safe);
+    try { localStorage.setItem(BG_KEY, safe); } catch { setNotice("Your image could not be saved. It will stay in this session."); }
+  };
 
   const black = S.style === "black";
-  const bg = black ? "" : S.bg === "custom" ? (custom ? `url(${custom})` : "") : S.bg !== "none" ? bgUrl(S.bg) : "";
+  const bg = black ? "" : S.bg === "custom" ? customBgUrl(custom) : S.bg !== "none" ? bgUrl(S.bg) : "";
   const tint = black ? 1 : Math.max(0.04, 0.94 - 0.0088 * S.clear);
   const rows = viewportRows(viewport.height);
 

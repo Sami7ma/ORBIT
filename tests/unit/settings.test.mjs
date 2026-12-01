@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { cleanSettings, DEFAULTS } from "../../src/domain/settings.ts";
+import { customBgUrl, safeCustomBackground } from "../../src/lib/backgrounds.ts";
 
 test("older preferences acquire temperature units without losing known settings", () => {
   const settings = cleanSettings({ h24: true, scale: 1.2, bg: "forest" });
@@ -34,4 +35,13 @@ test("quick lock and pin preferences are independent and older profiles start un
   assert.equal(cleanSettings({ lock: true }).pinned, false);
   assert.equal(cleanSettings({ lock: true, pinned: true }).pinned, true);
   assert.equal(cleanSettings({ pinned: "yes" }).pinned, false);
+});
+
+test("custom backgrounds reject SVG payloads and CSS injection strings", () => {
+  const valid = "data:image/jpeg;base64,/9j/4AAQSkZJRg==";
+  assert.equal(safeCustomBackground(valid), valid);
+  assert.equal(customBgUrl(valid), `url("${valid}")`);
+  assert.equal(safeCustomBackground("data:image/svg+xml;base64,PHN2Zz4="), null);
+  assert.equal(safeCustomBackground('data:image/jpeg;base64,AAA"),url(https://evil.test'), null);
+  assert.equal(customBgUrl("https://evil.test/bg.png"), "");
 });
