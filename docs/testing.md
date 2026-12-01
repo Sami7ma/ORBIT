@@ -52,7 +52,7 @@ After downloading both assets into the same directory, verify them with:
 sha256sum --check ORBIT-0.1.0-1.x86_64.rpm.sha256
 ```
 
-Native startup logged `gtk_window_set_titlebar() called on a realized window`; it did not terminate the application. RPMs are unsigned. The distribution license remains undecided.
+Native startup logged `gtk_window_set_titlebar() called on a realized window`; it did not terminate the application. RPMs are unsigned. The project is distributed under the MIT License.
 
 ## Platform checks still required
 

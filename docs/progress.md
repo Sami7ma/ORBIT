@@ -73,7 +73,7 @@ This file records delivered code separately from platform verification. It follo
 
 - [x] Publish Fedora 0.1.0 with its RPM, release notes and SHA-256 checksum (2026-11-26).
 - [x] Automate 0.2.0 GitHub Releases for Windows (setup + portable `.exe`), Linux (`.deb`, `.AppImage`, `.rpm`), Plasma `.plasmoid`, and SHA-256 checksums.
-- [ ] Choose the project's unified distribution license (Plasma widget uses MIT).
+- [x] Choose the project's unified distribution license (MIT).
 - [ ] Define the tested OS/version support matrix.
 - [ ] Choose signing and update-delivery policies.
 - [ ] Review provider attribution and commercial-use requirements for the intended distribution.
