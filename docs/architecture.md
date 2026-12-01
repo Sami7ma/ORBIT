@@ -17,8 +17,9 @@ ORBIT uses a React interface inside a Tauri desktop shell. Pure domain rules are
 | `src/platform/storage.ts` | Backup preservation and recovery scoped to ORBIT |
 | `src/lib/win.ts` | Browser/native boundary and OS-specific window calls |
 | `src/components/` | Rings, details, city management and settings |
-| `src-tauri/` | Native window, desktop tray, position persistence and packaging |
+| `src-tauri/` | Native window, desktop tray, position persistence and packaging (`.rpm`, `.deb`, `.AppImage`, Windows NSIS + portable `.exe`) |
 | `src-tauri/src/kwin.rs` | Process-scoped pin integration for KDE Wayland |
+| `plasma-widget/` | Independent KDE Plasma 6 QML/JS widget (`com.samuelmifta.orbit`), KConfigXT schema and `.plasmoid` packager |
 
 ## Time and Local
 
@@ -58,7 +59,7 @@ The default visible area is one horizontal row. Dragging an edge or corner adjus
 
 Windows tray reveal temporarily raises the widget and restores bottom stacking when it loses focus. This path requires native Windows verification. Native initialization and CSP also require packaged-app testing; browser checks cannot establish those behaviors.
 
-Plasma, Android home-screen widgets and WidgetKit are future native surfaces. They are not implemented by the browser preview or the mobile entry-point annotation.
+The native KDE Plasma 6 widget lives independently under `plasma-widget/` using KConfigXT persistence (`package/contents/config/main.xml`). Android home-screen widgets and WidgetKit remain future native surfaces. They are not implemented by the browser preview or the mobile entry-point annotation.
 
 ## Quick lock and pin
 

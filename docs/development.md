@@ -12,23 +12,31 @@ npm run screenshots
 
 See [verification](testing.md) for coverage, manual checks and screenshot provenance.
 
-## Fedora
+## Linux (Fedora, Debian/Ubuntu, AppImage)
 
-Install Rust and the Fedora build dependencies described by [Tauri](https://v2.tauri.app/start/prerequisites/):
+Install Rust and the Linux build dependencies described by [Tauri](https://v2.tauri.app/start/prerequisites/):
 
 ```sh
+# Fedora
 sudo dnf install rust cargo webkit2gtk4.1-devel openssl-devel curl wget file \
-  libappindicator-gtk3-devel librsvg2-devel libxdo-devel gcc gcc-c++ make patchelf
+  libappindicator-gtk3-devel librsvg2-dev libxdo-devel gcc gcc-c++ make patchelf
+
+# Ubuntu / Debian
+sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+  libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2t64
 ```
 
-Run `npm run tauri -- dev` for development, or build an RPM using the retained Rust lockfile:
+Run `npm run tauri -- dev` for development, or build Linux packages (`.rpm`, `.deb`, and `.AppImage` configured in `src-tauri/tauri.linux.conf.json`) using the retained Rust lockfile:
 
 ```sh
-npm run tauri -- build -- --locked
-sudo dnf install ./src-tauri/target/release/bundle/rpm/ORBIT-0.1.0-1.x86_64.rpm
+APPIMAGE_EXTRACT_AND_RUN=1 npm run tauri -- build -- --locked
 ```
 
-Linux uses a taskbar-visible window. Desktop blur is available only on Windows. The native Plasma widget is a separate planned project.
+Generated bundles appear under `src-tauri/target/release/bundle/{rpm,deb,appimage}/`. Linux uses a taskbar-visible window; desktop blur is available only on Windows.
+
+## KDE Plasma 6 widget
+
+The native QML/JavaScript Plasma 6 widget lives in `plasma-widget/`. See [`plasma-widget/README.md`](../plasma-widget/README.md) for installation via `kpackagetool6`, testing via `plasmawindowed`, and `.plasmoid` packaging (`./plasma-widget/scripts/build-release.sh`).
 
 ## Windows
 
@@ -39,16 +47,22 @@ npm run tauri -- dev
 npm run tauri -- build -- --locked
 ```
 
-The NSIS installer is generated under `src-tauri/target/release/bundle/nsis/`. The tray menu provides **Show ORBIT** and **Quit ORBIT**; native desktop interaction and installation remain to be tested.
+This produces both:
+- `src-tauri/target/release/bundle/nsis/ORBIT_<version>_x64-setup.exe` (current-user NSIS installer)
+- `src-tauri/target/release/orbit.exe` (standalone portable executable requiring no installation)
 
-### Windows release preparation
+The tray menu provides **Show ORBIT** and **Quit ORBIT**; native desktop interaction and installation remain to be tested on Windows.
 
-1. Use a successful [Check ORBIT workflow](https://github.com/Sami7ma/ORBIT/actions/workflows/check.yml) run for the commit being tested. Download and extract its `desktop-bundles-Windows` artifact, or build the NSIS installer locally with the command above.
-2. Install the `*-setup.exe` package on Windows and record the Windows version, display scaling and ORBIT commit/version.
-3. Check city and weather settings, clock details, edge/corner resizing, scrolling, lock and pin, and settings after a full quit/relaunch.
-4. Verify Show ORBIT in the tray, focus-loss restoration, Win+D, Explorer restart, sleep/resume and monitor changes. Check the install, upgrade and uninstall paths.
-5. Record results in [verification](testing.md), capture native Windows screenshots and resolve failures. Choose the signing policy before publishing a Windows installer.
-6. Attach the tested installer and a SHA-256 checksum to a GitHub release, describe the tested Windows environment, and then add the Windows download to the README.
+### Automated GitHub Releases
+
+Pushing a version tag (`v*`, matching `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, and `plasma-widget/package/metadata.json`) triggers `.github/workflows/release.yml`, which builds and attaches Windows setup + portable `.exe`, Linux `.deb` + `.AppImage` + `.rpm`, the KDE Plasma 6 `.plasmoid`, and SHA-256 checksums directly to the GitHub Release page without committing build outputs to Git.
+
+### Windows release verification checklist
+
+1. Install the `*-setup.exe` package and also test running the standalone `*-portable.exe` binary on Windows, recording the Windows version, display scaling and ORBIT commit/version.
+2. Check city and weather settings, clock details, edge/corner resizing, scrolling, lock and pin, and settings after a full quit/relaunch.
+3. Verify Show ORBIT in the tray, focus-loss restoration, Win+D, Explorer restart, sleep/resume and monitor changes. Check install, upgrade and uninstall paths.
+4. Record results in [verification](testing.md), capture native Windows screenshots and resolve failures. Choose the signing policy before distributing signed installers.
 
 Autostart, single-instance handling and visible-screen recovery are tracked in the [roadmap](progress.md). CI build success alone is not a native interaction result.
 
