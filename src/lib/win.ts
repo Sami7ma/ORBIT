@@ -81,3 +81,11 @@ export async function setBlur(enabled: boolean) {
   if (await getPlatform() !== "windows") return;
   await invoke("set_blur", { enabled });
 }
+
+export async function openExternal(url: string) {
+  if (inTauri) {
+    await invoke("open_external_url", { url });
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}

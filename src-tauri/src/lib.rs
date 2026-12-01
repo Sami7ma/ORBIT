@@ -17,6 +17,35 @@ fn runtime_platform() -> &'static str {
 }
 
 #[tauri::command]
+fn open_external_url(url: String) -> Result<(), String> {
+    let target = match url.as_str() {
+        "https://open-meteo.com/" => "https://open-meteo.com/",
+        "https://creativecommons.org/licenses/by/4.0/" => "https://creativecommons.org/licenses/by/4.0/",
+        _ => return Err("External URL is not allowlisted".into()),
+    };
+    #[cfg(target_os = "linux")]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(target)
+            .spawn()
+            .map_err(|error| error.to_string())?;
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("rundll32.exe")
+            .args(["url.dll,FileProtocolHandler", target])
+            .spawn()
+            .map_err(|error| error.to_string())?;
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "windows")))]
+    {
+        let _ = target;
+        return Err("External links are not supported on this platform".into());
+    }
+    Ok(())
+}
+
+#[tauri::command]
 async fn set_pinned(app: tauri::AppHandle, enabled: bool) -> Result<(), String> {
     #[cfg(desktop)]
     {
@@ -86,7 +115,7 @@ pub fn run() {
 
     builder
         .manage(PinState::default())
-        .invoke_handler(tauri::generate_handler![set_blur, runtime_platform, set_pinned])
+        .invoke_handler(tauri::generate_handler![set_blur, runtime_platform, set_pinned, open_external_url])
         .on_window_event(|window, event| {
             // Showing the desktop widget temporarily raises it; return it behind other
             // windows after the user leaves, rather than permanently changing its mode.

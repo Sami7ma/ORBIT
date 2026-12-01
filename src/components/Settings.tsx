@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { BACKGROUNDS, bgUrl, customBgUrl, loadImage } from "../lib/backgrounds";
 import { DEFAULTS, type Settings as S } from "../lib/settings";
 import type { City } from "../domain/city.ts";
-import { getPlatform } from "../lib/win";
+import { getPlatform, inTauri, openExternal } from "../lib/win";
 
 type Props = { s: S; set: (p: Partial<S>) => void; custom: string | null; onCustom: (d: string) => void; local?: City; onChooseLocalWeather: () => void; onClose: () => void };
 
@@ -83,7 +83,7 @@ export default function Settings({ s, set, custom, onCustom, local, onChooseLoca
         <Row label="Show weather" hint="Badges, scenes and the hourly forecast"><Switch label="Show weather" on={s.weather} onChange={(weather) => set({ weather })} /></Row>
         <Row label="Temperature"><Seg value={s.temperatureUnit} onChange={(temperatureUnit) => set({ temperatureUnit })} options={[["celsius", "°C"], ["fahrenheit", "°F"]]} /></Row>
         {local && <Row label="Local weather" hint={local.weatherLocation ?? "Choose a location for Local time"}><button className="pill" onClick={onChooseLocalWeather}>Choose</button></Row>}
-        <p className="attribution">Weather and city search by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
+        <p className="attribution">Weather and city search by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" onClick={(event) => { if (inTauri) { event.preventDefault(); void openExternal("https://open-meteo.com/"); } }}>Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" onClick={(event) => { if (inTauri) { event.preventDefault(); void openExternal("https://creativecommons.org/licenses/by/4.0/"); } }}>CC BY 4.0</a></p>
 
         <div className="reset"><button className="pill" onClick={() => set({ ...DEFAULTS })}>Reset settings</button></div>
       </div>
