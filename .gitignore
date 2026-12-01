@@ -5,12 +5,19 @@ node_modules/
 dist/
 src-tauri/target/
 src-tauri/gen/
+plasma-widget/dist/
 
 # built apps and archives (publish these in GitHub Releases instead)
 *.exe
 *.msi
 *.zip
 *.rpm
+*.deb
+*.AppImage
+*.plasmoid
+*.tar.gz
+*.sha256
+SHA256SUMS*
 
 # logs
 *.log
