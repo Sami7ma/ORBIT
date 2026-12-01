@@ -7,18 +7,20 @@ Use Node 22.13 or later and install the locked dependencies with `npm ci`.
 ```sh
 npm test
 npm run build
+node plasma-widget/tests/test-time.js
+node plasma-widget/tests/test-weather.js
 npx playwright install chromium
 npm run test:e2e
 npm run screenshots
 ```
 
-The current baseline has 33 unit checks and 12 Chromium interaction checks. The screenshot capture runs separately. Type checking covers the application and tooling; the production frontend build also passes.
+The desktop baseline has 33 unit checks and 12 Chromium interaction checks, plus unit checks for the Plasma 6 widget helpers (`test-time.js`, `test-weather.js`) and Rust `cargo test --locked`. The screenshot capture runs separately. Type checking covers the application and tooling; the production frontend build also passes.
 
 | Suite | Coverage |
 | --- | --- |
-| Unit | Storage migration and recovery, stable city identity, timezone and coordinate validation, DST, fractional offsets, date-line differences, weather validation and cancellation, serialized window layout |
+| Unit | Storage migration and recovery, stable city identity, timezone and coordinate validation, DST, fractional offsets, date-line differences, weather validation and cancellation, serialized window layout, Plasma time/weather helpers |
 | Browser | Clock resume, timezone changes, keyboard controls, city ordering and search, Local weather selection, units, stale/error weather, compact details, lock/pin preferences, viewport resizing and scrolling |
-| CI | Frontend checks on Linux/Windows, Chromium interactions, locked native builds and RPM/NSIS packaging |
+| CI & Release | Frontend checks on Linux/Windows, Chromium interactions, locked native builds, `.rpm`/`.deb`/`.AppImage`/NSIS/portable `.exe`/`.plasmoid` packaging and SHA-256 checksums |
 
 [The desktop build workflow](https://github.com/Sami7ma/ORBIT/actions/runs/45463263863) passed all five jobs for the implementation used in Fedora 0.1.0. CI retains unsigned development installers for seven days. Ubuntu packaging checks do not establish compatibility with every Fedora release, and browser checks do not verify OS window behavior.
 

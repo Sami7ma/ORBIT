@@ -24,8 +24,8 @@ This file records delivered code separately from platform verification. It follo
 - [x] Add persistent top-left lock and pin controls; verify KDE keep-above enable/disable through the native helper.
 - [x] Resize the visible area from all edges/corners with one-clock bounds and independent clock scale.
 - [x] Capture browser-preview design references with documented mock-data provenance.
-- [x] Compile Windows and generate its NSIS installer in CI.
-- [x] Build the Fedora 44 x86_64 RPM and validate its desktop entry and declared library providers.
+- [x] Compile Windows and generate its NSIS installer and standalone portable `.exe` in CI.
+- [x] Build Fedora `.rpm`, Debian/Ubuntu `.deb`, and universal `.AppImage` Linux targets and automate GitHub Releases (`.github/workflows/release.yml`).
 - [ ] Verify Windows installer and native desktop behavior.
 - [x] Fedora 44 KDE installation and basic use confirmed (2026-11-25).
 - [x] Retain the existing Cargo.lock from the GitHub repository.
@@ -54,11 +54,11 @@ This file records delivered code separately from platform verification. It follo
 
 ## Plasma 6 widget
 
-- [ ] Prototype one configurable QML clock and the day-progress ring.
-- [ ] Verify desktop/panel placement, resize and session restoration.
-- [ ] Add multiple cities, accessible controls and optional weather.
-- [ ] Decide and document whether settings are independent or shared with the app.
-- [ ] Package, document and test the Plasmoid.
+- [x] Prototype configurable QML clocks and the day-progress ring (`plasma-widget/`).
+- [ ] Verify desktop/panel placement, resize and session restoration in a live Plasma 6 session.
+- [x] Add four city slots, Kirigami configuration pages and optional per-city Open-Meteo weather.
+- [x] Decide and document that Plasma widget settings (`KConfigXT`) are independent from the Tauri desktop app.
+- [x] Package, document and unit-test the `.plasmoid` helper logic (`plasma-widget/tests/`).
 
 ## Android and iOS
 
@@ -72,7 +72,8 @@ This file records delivered code separately from platform verification. It follo
 ## Release decisions
 
 - [x] Publish Fedora 0.1.0 with its RPM, release notes and SHA-256 checksum (2026-11-26).
-- [ ] Choose the project's distribution license.
+- [x] Automate 0.2.0 GitHub Releases for Windows (setup + portable `.exe`), Linux (`.deb`, `.AppImage`, `.rpm`), Plasma `.plasmoid`, and SHA-256 checksums.
+- [ ] Choose the project's unified distribution license (Plasma widget uses MIT).
 - [ ] Define the tested OS/version support matrix.
 - [ ] Choose signing and update-delivery policies.
 - [ ] Review provider attribution and commercial-use requirements for the intended distribution.
