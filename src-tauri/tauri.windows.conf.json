@@ -7,5 +7,12 @@
       "alwaysOnTop": false, "shadow": true, "skipTaskbar": true
     }]
   },
-  "bundle": { "targets": ["nsis"] }
+  "bundle": {
+    "targets": ["nsis"],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  }
 }
