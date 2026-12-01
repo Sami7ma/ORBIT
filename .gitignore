@@ -23,10 +23,14 @@ SHA256SUMS*
 *.log
 npm-debug.log*
 
-# local environment configuration
+# local environment configuration and signing material
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.pfx
+*.p12
 
 # operating system files
 .DS_Store
