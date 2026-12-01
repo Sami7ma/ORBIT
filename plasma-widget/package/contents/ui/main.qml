@@ -113,12 +113,24 @@ PlasmoidItem {
         lookup.timeout = 12000;
         lookup.onreadystatechange = function() {
             if (lookup.readyState !== XMLHttpRequest.DONE) return;
-            if (lookup.status < 200 || lookup.status >= 300) return;
+            if (lookup.status < 200 || lookup.status >= 300) {
+                replaceWeather(index, { error: true });
+                return;
+            }
             try {
                 var data = JSON.parse(lookup.responseText);
-                if (!data.results || data.results.length === 0) return;
+                if (!data.results || data.results.length === 0) {
+                    replaceWeather(index, { error: true });
+                    return;
+                }
                 var place = data.results[0];
-                fetchWeather(index, place.latitude, place.longitude);
+                var lat = Number(place.latitude);
+                var lon = Number(place.longitude);
+                if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+                    replaceWeather(index, { error: true });
+                    return;
+                }
+                fetchWeather(index, lat, lon);
             } catch (error) {
                 replaceWeather(index, { error: true });
             }
