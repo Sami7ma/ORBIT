@@ -199,12 +199,12 @@ jobs:
 
             | Platform | Download | Usage |
             | --- | --- | --- |
-            | **Windows (Installer)** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-windows-x64-setup.exe` | Standard Windows installer (current user, no admin required) |
-            | **Windows (Portable / No Install)** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-windows-x64-portable.exe` | Single standalone `.exe` — download and run directly without installing |
-            | **Debian / Ubuntu / Mint** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-amd64.deb` | `sudo apt install ./ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-amd64.deb` |
-            | **Linux (Universal AppImage)** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.AppImage` | `chmod +x` and run directly on any Linux desktop |
-            | **Fedora / RHEL** | `ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.rpm` | `sudo dnf install ./ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.rpm` |
-            | **KDE Plasma 6 Widget** | `orbit-plasma6-${{ needs.verify-and-plasma.outputs.version }}.plasmoid` | Native Plasma 6 widget (`kpackagetool6 --type Plasma/Applet --install ...`) |
+            | **Windows (Installer)** | [ORBIT-${{ needs.verify-and-plasma.outputs.version }}-windows-x64-setup.exe](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/ORBIT-${{ needs.verify-and-plasma.outputs.version }}-windows-x64-setup.exe) | Standard Windows installer (current user, no admin required) |
+            | **Windows (Portable / No Install)** | [ORBIT-${{ needs.verify-and-plasma.outputs.version }}-windows-x64-portable.exe](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/ORBIT-${{ needs.verify-and-plasma.outputs.version }}-windows-x64-portable.exe) | Single standalone `.exe` — download and run directly without installing |
+            | **Debian / Ubuntu / Mint** | [ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-amd64.deb](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-amd64.deb) | `sudo apt install ./ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-amd64.deb` |
+            | **Linux (Universal AppImage)** | [ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.AppImage](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.AppImage) | `chmod +x` and run directly on any Linux desktop |
+            | **Fedora / RHEL** | [ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.rpm](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.rpm) | `sudo dnf install ./ORBIT-${{ needs.verify-and-plasma.outputs.version }}-linux-x86_64.rpm` |
+            | **KDE Plasma 6 Widget** | [orbit-plasma6-${{ needs.verify-and-plasma.outputs.version }}.plasmoid](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/orbit-plasma6-${{ needs.verify-and-plasma.outputs.version }}.plasmoid) | Native Plasma 6 widget (`kpackagetool6 --type Plasma/Applet --install ...`) |
 
             ## Verification
 
