@@ -2,7 +2,8 @@
 
 ORBIT's native KDE Plasma 6 desktop widget (`com.samuelmifta.orbit`), inspired by [design/reference-widget.png](design/reference-widget.png): rounded charcoal glass, four circular day-progress rings, warm yellow accents, and optional Open-Meteo weather.
 
-> **Standalone desktop app:** For Windows (`.exe` installer & portable), Debian/Ubuntu (`.deb`), universal Linux (`.AppImage`), and Fedora (`.rpm`), use the root desktop application in [`../src-tauri`](../src-tauri) and the [GitHub Releases](https://github.com/Sami7ma/ORBIT/releases) page.
+> **Direct download:** [orbit-plasma6-0.2.0.plasmoid](https://github.com/Sami7ma/ORBIT/releases/download/v0.2.0/orbit-plasma6-0.2.0.plasmoid) ([.sha256](https://github.com/Sami7ma/ORBIT/releases/download/v0.2.0/orbit-plasma6-0.2.0.plasmoid.sha256))  
+> **Standalone desktop app:** For Windows (`.exe` installer & portable), Debian/Ubuntu (`.deb`), universal Linux (`.AppImage`), and Fedora (`.rpm`), use the root desktop application in [`../src-tauri`](../src-tauri) and the [README direct links](../README.md#direct-downloads--installation).
 
 ## Install on Fedora KDE Plasma 6
 
